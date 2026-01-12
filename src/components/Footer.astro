@@ -1,0 +1,14 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<footer class="bg-pokemon-gray border-t-4 border-pokemon-yellow/30 py-6 px-4 mt-12">
+  <div class="max-w-7xl mx-auto text-center">
+    <p class="text-[10px] text-pokemon-light/50">
+      {t('footer.rights')}
+    </p>
+  </div>
+</footer>

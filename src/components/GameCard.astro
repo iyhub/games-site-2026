@@ -1,0 +1,40 @@
+---
+import { getLangFromUrl, getSlugFromGameId } from '../i18n/utils';
+import { defaultLang } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  gameId: string;
+  image: {
+    url: string;
+    alt: string;
+  };
+  rating: number;
+}
+
+const { title, gameId, image, rating } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const slug = getSlugFromGameId(gameId);
+const href = lang === defaultLang ? `/games/${slug}` : `/${lang}/games/${slug}`;
+---
+
+<a
+  href={href}
+  class="group block bg-pokemon-dark rounded overflow-hidden hover:ring-2 hover:ring-pokemon-yellow transition-all"
+>
+  <div class="relative aspect-video">
+    <img
+      src={image.url}
+      alt={image.alt}
+      class="w-full h-full object-cover group-hover:scale-105 transition-transform"
+      loading="lazy"
+    />
+    <span class="absolute top-1 left-1 bg-black/70 text-pokemon-yellow text-[10px] px-1.5 py-0.5 rounded flex items-center gap-0.5">
+      <span>★</span>
+      <span class="text-pokemon-light">{rating.toFixed(1)}</span>
+    </span>
+  </div>
+  <div class="p-2">
+    <h3 class="text-[10px] text-pokemon-light truncate">{title}</h3>
+  </div>
+</a>

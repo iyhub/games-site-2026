@@ -1,0 +1,23 @@
+---
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, getRouteFromUrl, getLocalizedPath } from '../i18n/utils';
+
+const currentLang = getLangFromUrl(Astro.url);
+const currentRoute = getRouteFromUrl(Astro.url);
+---
+
+<div class="flex items-center gap-1 md:gap-2">
+  {Object.entries(languages).map(([lang, label]) => (
+    <a
+      href={getLocalizedPath(currentRoute, lang as keyof typeof languages)}
+      class:list={[
+        'text-[10px] md:text-xs px-2 md:px-3 py-2 min-h-[36px] md:min-h-[32px] flex items-center justify-center transition-colors rounded',
+        currentLang === lang
+          ? 'bg-pokemon-yellow text-pokemon-dark'
+          : 'text-pokemon-light/70 hover:text-pokemon-yellow hover:bg-pokemon-dark/50',
+      ]}
+    >
+      {lang.toUpperCase()}
+    </a>
+  ))}
+</div>

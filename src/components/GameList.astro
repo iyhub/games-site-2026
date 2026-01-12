@@ -1,0 +1,36 @@
+---
+import GameCard from './GameCard.astro';
+
+interface Game {
+  id: string;
+  data: {
+    title: string;
+    image: { url: string; alt: string };
+    rating: number;
+    isTrending: boolean;
+  };
+}
+
+interface Props {
+  title: string;
+  games: Game[];
+}
+
+const { title, games } = Astro.props;
+---
+
+<section class="bg-pokemon-gray rounded-lg p-4">
+  <h2 class="text-sm text-pokemon-yellow mb-4 pl-3 relative before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-pokemon-yellow">
+    {title}
+  </h2>
+  <div class="grid grid-cols-2 gap-2">
+    {games.map((game) => (
+      <GameCard
+        title={game.data.title}
+        gameId={game.id}
+        image={game.data.image}
+        rating={game.data.rating}
+      />
+    ))}
+  </div>
+</section>

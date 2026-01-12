@@ -1,0 +1,39 @@
+---
+import { siteConfig } from '../config/site';
+
+interface Props {
+  type?: 'horizontal' | 'vertical' | 'square';
+  slot?: string; // Google AdSense slot ID
+  className?: string;
+}
+
+const { type = 'horizontal', slot, className = '' } = Astro.props;
+const { enabled, clientId } = siteConfig.ads;
+
+// 广告未启用时不渲染
+if (!enabled) {
+  return null;
+}
+
+const typeClass = {
+  horizontal: 'ad-slot--horizontal',
+  vertical: 'ad-slot--vertical',
+  square: 'ad-slot--square',
+}[type];
+---
+
+<div class:list={['ad-slot', typeClass, className]} data-ad-slot={slot}>
+  {!slot && (
+    <span class="text-[8px] text-pokemon-light/50">AD SPACE</span>
+  )}
+  {slot && (
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={clientId}
+      data-ad-slot={slot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    />
+  )}
+</div>

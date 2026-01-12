@@ -1,0 +1,128 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import GamePlayer from '../../components/GamePlayer.tsx';
+import GameList from '../../components/GameList.astro';
+import CommentSection from '../../components/CommentSection.tsx';
+import AdSlot from '../../components/AdSlot.astro';
+import ShareButtons from '../../components/ShareButtons.tsx';
+import Footer from '../../components/Footer.astro';
+import { useTranslations, getSlugFromGameId } from '../../i18n/utils';
+import { languages, defaultLang } from '../../i18n/ui';
+import { siteConfig } from '../../config/site';
+
+export function getStaticPaths() {
+  // Generate paths for all non-default languages
+  return Object.keys(languages)
+    .filter((lang) => lang !== defaultLang)
+    .map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang as keyof typeof languages);
+
+// Get games for current language
+const allGames = await getCollection('games', ({ id }) => id.startsWith(`${lang}/`));
+
+// Get the featured game from site config, fallback to first trending game
+const featuredGame = allGames.find(game => getSlugFromGameId(game.id) === siteConfig.featuredGame)
+  || allGames.find(game => game.data.isTrending)
+  || allGames[0];
+const featuredSlug = featuredGame ? getSlugFromGameId(featuredGame.id) : '';
+
+// Get trending games for sidebar (exclude featured game)
+const trendingGames = allGames.filter(game => game.data.isTrending && game.id !== featuredGame?.id);
+
+// Get popular games for recommendations (exclude featured game)
+const popularGames = allGames.filter(game => game.data.isPopular && game.id !== featuredGame?.id);
+
+// Get game content
+const { Content } = featuredGame ? await render(featuredGame) : { Content: null };
+---
+
+<Layout title={featuredGame?.data.seo.title || 'PokePath TD'} description={featuredGame?.data.seo.description}>
+  <Header />
+
+  <main class="max-w-7xl mx-auto px-4 py-4 md:py-6">
+    {featuredGame ? (
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+        <!-- Left Column: Game Player + Description -->
+        <div class="lg:col-span-2 space-y-6 md:space-y-8">
+          <!-- Game Player -->
+          <GamePlayer
+            client:load
+            embedUrl={featuredGame.data.embedUrl}
+            title={featuredGame.data.title}
+            image={featuredGame.data.image}
+            jump={featuredGame.data.jump}
+            lang={lang}
+          />
+
+          <!-- Share Buttons -->
+          <ShareButtons
+            client:visible
+            url={new URL(`/${lang}/games/${featuredSlug}`, Astro.url).href}
+            title={featuredGame.data.title}
+            rating={featuredGame.data.rating}
+          />
+
+          <!-- Ad: Below Game Player -->
+          <AdSlot type="horizontal" />
+
+          <!-- Game Description -->
+          <section class="bg-pokemon-gray rounded-lg p-4">
+            <h2 class="text-sm text-pokemon-yellow mb-4 pl-3 relative before:absolute before:left-0 before:top-0 before:h-full before:w-1 before:bg-pokemon-yellow">
+              {t('game.about')} - {featuredGame.data.title}
+            </h2>
+            <div class="prose max-w-none">
+              {Content && <Content />}
+            </div>
+            <div class="flex flex-wrap gap-2 mt-4">
+              {featuredGame.data.tags.map((tag: string) => (
+                <span class="bg-pokemon-dark text-pokemon-yellow text-[8px] px-2 py-1 rounded">
+                  {tag.toUpperCase()}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <!-- Comments Section - Mobile: shown after description -->
+          <div class="lg:hidden">
+            <CommentSection client:visible lang={lang} />
+          </div>
+        </div>
+
+        <!-- Right Column: Game Lists + Ads -->
+        <aside class="space-y-6 md:space-y-8">
+          <!-- Ad: Sidebar - Hidden on mobile -->
+          <div class="hidden lg:block">
+            <AdSlot type="vertical" />
+          </div>
+
+          <!-- Trending Games -->
+          {trendingGames.length > 0 && (
+            <GameList title={t('sidebar.trending')} games={trendingGames} />
+          )}
+
+          <!-- Popular Games -->
+          {popularGames.length > 0 && (
+            <GameList title={t('sidebar.popular')} games={popularGames} />
+          )}
+
+          <!-- Comments Section - Desktop: shown in sidebar -->
+          <div class="hidden lg:block">
+            <CommentSection client:visible lang={lang} />
+          </div>
+        </aside>
+      </div>
+    ) : (
+      <div class="text-center py-20">
+        <p class="text-pokemon-yellow text-sm">{t('empty.noGames')}</p>
+        <p class="text-pokemon-light text-xs mt-2">{t('empty.addGames')}</p>
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</Layout>
